@@ -59,3 +59,50 @@ class JobTests(unittest.TestCase):
             self.jobs.save(self.job, 9)
         with self.assertRaises(LookupError):
             self.jobs.delete(9)
+
+    def test_rankings_and_normalization(self):
+        for cv, source, reached in [
+            ("Lead v1", "Referral", True), (" lead   V1 ", "LinkedIn", False),
+            ("Lead v2", "linkedin", True), ("", "", True)
+        ]:
+            self.jobs.save(self.job | dict(cv_version=cv, source=source, interviewed=reached))
+        d = self.jobs.dashboard()
+        self.assertEqual([(g["name"].lower(), g["rate"]) for g in d["cv_versions"]],
+                         [("lead v2", 100), ("lead v1", 50), ("", 100)])
+        self.assertEqual([(g["total"], g["interviews"]) for g in d["sources"]],
+                         [(1, 1), (2, 1), (1, 1)])
+        self.assertEqual(d["rate"], 75)
+
+    def test_reassignment_and_deletion(self):
+        key = self.jobs.save(self.job | dict(cv_version="A", source="Web", stage="Interview"))
+        self.jobs.save(self.job | dict(stage="Rejected", source="Referral"), key)
+        d = self.jobs.dashboard()
+        self.assertEqual(d["cv_versions"][0]["name"], "A")
+        self.assertEqual(d["sources"], [dict(name="Referral", interviews=1, total=1, rate=100)])
+        self.jobs.save(self.job | dict(cv_version="", source=""), key)
+        self.assertEqual(self.jobs.dashboard()["cv_versions"][0]["name"], "")
+        self.jobs.delete(key)
+        self.assertEqual(self.jobs.dashboard()["sources"], [])
+
+    def test_label_validation(self):
+        for key in ("source", "cv_version"):
+            for value in (True, "x" * 81):
+                with self.assertRaises(ValueError):
+                    self.jobs.save(self.job | {key: value})
+
+    def test_upgrade_legacy_database(self):
+        import sqlite3
+        path = self.path.with_name("legacy.db")
+        db = sqlite3.connect(path)
+        db.executescript("""
+            CREATE TABLE jobs(id INTEGER PRIMARY KEY, company, role, applied, stage, interviewed, notes);
+            INSERT INTO jobs VALUES(1,'A','Lead','2025-01-01','Rejected',1,'Keep me');
+        """)
+        db.close()
+        for _ in range(2):
+            upgraded = JobService(path)
+            d = upgraded.dashboard()
+            upgraded.db.close()
+            self.assertEqual(d["jobs"][0]["notes"], "Keep me")
+            self.assertEqual(d["sources"][0]["name"], "")
+            self.assertEqual(d["cv_versions"][0]["rate"], 100)

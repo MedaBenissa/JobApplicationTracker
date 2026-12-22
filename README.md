@@ -25,3 +25,11 @@ Each write returns a full dashboard. This keeps the browser simple for personal 
 Run python -m unittest discover -v from this folder. Tests use temporary or in-memory databases. To check JavaScript syntax locally, use node --check static/app.js with Node installed. Node is optional for running the tracker.
 
 Use this folder as the repository root. Push to GitHub with .github/workflows/tests.yml included. Every push and pull request runs both checks on Ubuntu. The HTTP test covers static assets and the application lifecycle. Browser interactions still require a manual check.
+
+## Comparing CVs and sources
+
+Use a distinct CV version label for each revision, such as Backend v2. Enter where you found the role under Source. Both fields suggest previous labels and accept custom names. Only the labels are stored. Keep the actual CV files separately.
+
+Reports rank named groups by the share of their applications that reached interview. Equal rates favor larger samples. Missing labels appear last as Unspecified. Capitalization and repeated spaces are ignored when grouping. Search matches both fields and leaves the reports unchanged.
+
+The first startup adds both fields to existing records. Edit older applications to fill them in. A high rate from one submission is weak evidence. Compare similar roles and allow recent applications time to receive responses.
