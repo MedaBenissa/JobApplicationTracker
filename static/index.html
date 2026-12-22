@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shortlist · Applications</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
+<body><header><nav><strong><i>↗</i> Shortlist</strong><small>● &nbsp; Local workspace</small></nav></header>
+<main><section><h1>Job applications</h1><button id="add">＋ Add application</button></section>
+<div class="stats">
+<article><label>Interview conversion</label><b id="rate">—</b><span id="detail"></span></article>
+<article>Applications<b id="total"></b><span>All submissions</span></article>
+<article>Interviews<b id="interviews"></b><span>Reached interview</span></article>
+<article>Offers<b id="offers"></b><span>Open or accepted</span></article>
+</div>
+<section><h2>Applications <small id="count"></small></h2><div class="filters"><input type="search" id="search" placeholder="Search company or role" aria-label="Search company or role"><select id="filter" aria-label="Filter by stage"><option value="">All stages</option></select></div></section>
+<div class="list"><div class="row heading"><div>Company / Role</div><div>Applied</div><div>Stage</div><div>Interview</div></div><div id="rows"></div></div>
+<p id="status" role="alert"></p></main>
+<dialog><form><section><h2 id="title"></h2><button class="plain" id="close" type="button" aria-label="Close">✕</button></section>
+<label>Company<input required name="company" maxlength="120"></label>
+<label>Role<input required name="role" maxlength="150"></label>
+<div class="pair"><label>Applied on<input type="date" name="applied" required></label><label>Stage<select name="stage"></select></label></div>
+<label><input name="interviewed" type="checkbox"> Reached interview stage</label>
+<label>Notes<textarea name="notes" rows="4" maxlength="4000" placeholder="Contacts, links, or next steps"></textarea></label>
+<p role="alert" id="error"></p><section><button id="remove" class="plain" type="button">Delete</button><button id="save">Save application</button></section></form></dialog>
+</body></html>
