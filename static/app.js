@@ -17,14 +17,38 @@ function element(tag, value) {
   return node;
 }
 
+function report(target, choices, groups, defaults = []) {
+  const panel = $(target);
+  panel.replaceChildren();
+  const names = new Map();
+  for (const group of groups) {
+    if (group.name) names.set(group.name.toLowerCase(), group.name);
+    const row = element("div", "");
+    row.className = "metric";
+    const label = element("div", group.name || "Unspecified");
+    label.append(element("span", group.interviews+(group.interviews === 1 ? " interview / " : " interviews / ")+group.total+(group.total === 1 ? " application" : " applications")));
+    const bar = element("progress", "");
+    bar.max = 100;
+    bar.value = group.rate;
+    bar.setAttribute("aria-label", "Interview conversion");
+    row.append(label, bar, element("strong", group.rate+"%"));
+    panel.append(row);
+  }
+  if (!groups.length) panel.append(element("span","Add an application to see conversion rates."));
+  for (const name of defaults) if (!names.has(name.toLowerCase())) names.set(name.toLowerCase(), name);
+  $(choices).replaceChildren(...Array.from(names.values(), name => new Option(name, name)));
+}
+
 function render() {
   const d = dashboard;
+  report("#versions", "#cvChoices", d.cv_versions);
+  report("#sources", "#sourceChoices", d.sources, ["LinkedIn", "Referral", "Company website", "Recruiter", "Indeed"]);
   for (const key of ["total","interviews","offers"]) $("#"+key).textContent = d[key];
   $("#rate").textContent = d.rate === null ? "—" : d.rate+"%";
   $("#detail").textContent = d.total ? d.interviews+" of "+d.total+" applications" : "No applications yet";
   const query = $("#search").value.trim().toLowerCase();
   const stage = $("#filter").value;
-  const jobs = d.jobs.filter(j => (!stage || j.stage === stage) && (j.company+" "+j.role).toLowerCase().includes(query));
+  const jobs = d.jobs.filter(j => (!stage || j.stage === stage) && [j.company,j.role,j.cv_version,j.source].join(" ").toLowerCase().includes(query));
   $("#count").textContent = jobs.length;
   const rows = $("#rows");
   rows.replaceChildren();
@@ -34,6 +58,7 @@ function render() {
     row.className = "row";
     const name = element("div","");
     name.append(element("strong",j.company),element("span",j.role));
+    if (j.cv_version || j.source) name.append(element("span", "CV: "+(j.cv_version || "—")+" · Source: "+(j.source || "—")));
     const badge = element("em",j.stage);
     badge.className = j.stage;
     const edit = element("button","Edit");
@@ -58,7 +83,7 @@ function openForm(job) {
   $("#remove").hidden = !job;
   fields.applied.value = fields.applied.max = dashboard.today;
   if (job) {
-    for (const key of ["company","role","stage","notes","applied"]) fields[key].value = job[key];
+    for (const key of ["company","role","stage","notes","applied","cv_version","source"]) fields[key].value = job[key];
     fields.interviewed.checked = !!job.interviewed;
   }
   syncInterview();

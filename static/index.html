@@ -9,7 +9,11 @@
 <article>Interviews<b id="interviews"></b><span>Reached interview</span></article>
 <article>Offers<b id="offers"></b><span>Open or accepted</span></article>
 </div>
-<section><h2>Applications <small id="count"></small></h2><div class="filters"><input type="search" id="search" placeholder="Search company or role" aria-label="Search company or role"><select id="filter" aria-label="Filter by stage"><option value="">All stages</option></select></div></section>
+<h2>Interview conversion by CV and source</h2>
+<p class="hint">All applications · Highest rates first. Check the sample size before choosing a CV.</p>
+<div class="reports"><article><h3>CV version</h3><div id="versions"></div></article>
+<article><h3>Source</h3><div id="sources"></div></article></div>
+<section><h2>Applications <small id="count"></small></h2><div class="filters"><input type="search" id="search" placeholder="Search applications" aria-label="Search company, role, CV or source"><select id="filter" aria-label="Filter by stage"><option value="">All stages</option></select></div></section>
 <div class="list"><div class="row heading"><div>Company / Role</div><div>Applied</div><div>Stage</div><div>Interview</div></div><div id="rows"></div></div>
 <p id="status" role="alert"></p></main>
 <dialog><form><section><h2 id="title"></h2><button class="plain" id="close" type="button" aria-label="Close">✕</button></section>
@@ -17,6 +21,9 @@
 <label>Role<input required name="role" maxlength="150"></label>
 <div class="pair"><label>Applied on<input type="date" name="applied" required></label><label>Stage<select name="stage"></select></label></div>
 <label><input name="interviewed" type="checkbox"> Reached interview stage</label>
+<div class="pair"><label>CV version<input name="cv_version" list="cvChoices" maxlength="80" placeholder="Backend v2"></label>
+<label>Source<input name="source" list="sourceChoices" maxlength="80" placeholder="Referral"></label></div>
+<datalist id="cvChoices"></datalist><datalist id="sourceChoices"></datalist>
 <label>Notes<textarea name="notes" rows="4" maxlength="4000" placeholder="Contacts, links, or next steps"></textarea></label>
 <p role="alert" id="error"></p><section><button id="remove" class="plain" type="button">Delete</button><button id="save">Save application</button></section></form></dialog>
 </body></html>
